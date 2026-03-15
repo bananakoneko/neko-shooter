@@ -202,7 +202,7 @@ let player,bullets,enemies,eBullets,score,lives,level,animT=0,spCharge,spReady;
 let clearTime=0,startTime=0,launchNekoY=0,launchPhase=0,launchSkyT=0;
 let mouseX=PW/2,mouseY=PH-16,targetX=null,targetY=null,autoTimer=0,eMoveTimer=0,eDir=1;
 let bossHP=0,bossHit=0,shakeT=0,bossPattern=0,bossPatternTimer=120;
-let barrierActive=false,barrierTimer=0;
+let barrierActive=false,barrierTimer=0,invincible=0;
 
 const BOSS_MAXHP=30;
 const LEVEL_CONFIG=[
@@ -218,7 +218,7 @@ function initGame(){
   bullets=[];enemies=[];eBullets=[];
   score=0;lives=3;level=1;animT=0;spCharge=0;spReady=false;
   eDir=1;eMoveTimer=0;autoTimer=0;startTime=Date.now();
-  barrierActive=false;barrierTimer=0;
+  barrierActive=false;barrierTimer=0;invincible=0;
   spawnLevel();updateHUD();
 }
 function spawnLevel(){
@@ -275,6 +275,7 @@ function update(){
   stars.forEach(s=>{s.y+=s.spd;if(s.y>PH)s.y=0;});
   if(shakeT>0)shakeT--;
   if(barrierTimer>0){barrierTimer--;if(barrierTimer<=0)barrierActive=false;}
+  if(invincible>0)invincible--;
 
   if(gstate==='launch'){
     launchPhase++;launchNekoY-=1.4;launchSkyT=Math.min(1,launchPhase/85);
@@ -337,7 +338,7 @@ function update(){
     if(boss.x<=1){boss.dir=1;boss.y+=.5;}
     boss.y=Math.min(boss.y,PH*.32);
     bossShoot(boss);
-    if(boss.y+boss.h>=player.y)lives=0;
+    if(boss.y+boss.h>=player.y&&invincible<=0){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
   } else {
     eMoveTimer++;
     const step=Math.max(10,32-level*2);
@@ -352,14 +353,15 @@ function update(){
     alive.forEach(e=>{
       e.shootTimer--;
       if(e.shootTimer<=0){e.shootTimer=cfg[3]+Math.round(Math.random()*cfg[3]*.8);eBullets.push({x:e.x+5,y:e.y+e.h,vx:0,vy:cfg[2]});}
-      if(e.y+e.h>=player.y-2)lives=0;
+      if(e.y+e.h>=player.y-2&&invincible<=0){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
     });
   }
 
   if(!barrierActive){
     eBullets.forEach(eb=>{
+      if(invincible>0)return;
       if(eb.x+4>=player.x&&eb.x<=player.x+player.w&&eb.y+4>=player.y&&eb.y<=player.y+player.h){
-        lives--;eb.y=PH+10;shakeT=10;updateHUD();
+        lives--;eb.y=PH+10;shakeT=10;invincible=60;updateHUD();
         if(lives<=0)gstate='over';
       }
     });
@@ -507,7 +509,10 @@ function draw(){
       if(e.flashing&&Math.floor(e.flashTimer/6)%2===0)return;
       ds(e.sprite,e.x,e.y+Math.floor(animT/20)%2,e.colors);
     });
-    ds(NEKO_SP,player.x,player.y+Math.floor(animT/14)%2,curChar().col);
+    // draw player (blink during invincibility)
+    if(invincible<=0||Math.floor(animT/5)%2===0){
+      ds(NEKO_SP,player.x,player.y+Math.floor(animT/14)%2,curChar().col);
+    }
 
     // barrier visual
     if(barrierActive){
