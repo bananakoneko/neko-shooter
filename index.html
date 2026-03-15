@@ -511,22 +511,24 @@ function draw(){
 
     // barrier visual
     if(barrierActive){
-      const warning=barrierTimer<=90; // last 1.5 seconds
+      const warning=barrierTimer<=90;
       const pulse=warning
-        ? (Math.floor(animT/6)%2===0 ? 0.25 : 0.0)  // rapid faint blink when ending
-        : .5+.3*Math.sin(Date.now()*.01);             // normal smooth pulse
+        ? (Math.floor(animT/6)%2===0 ? 0.25 : 0.0)
+        : .5+.3*Math.sin(Date.now()*.01);
       X.globalAlpha=pulse;X.strokeStyle=warning?'#FFCC44':'#88FFCC';X.lineWidth=2;
       X.beginPath();X.ellipse((player.x+NK_W/2)*P,(player.y+NK_H/2)*P,NK_W*P*.8,NK_H*P*.8,0,0,Math.PI*2);X.stroke();
-      X.globalAlpha=1;X.fillStyle=warning?'#FFCC44':'#88FFCC';X.font='9px monospace';X.textAlign='center';
-      X.fillText('🛡️'+(Math.ceil(barrierTimer/60))+'s',W/2,H-16);
       X.globalAlpha=1;
+      // barrier timer — screen center
+      const barCol=warning?'#FFCC44':'#88FFCC';
+      X.textAlign='center';X.font='bold 13px monospace';X.fillStyle=barCol;
+      X.fillText('🛡️ バリア あと '+(Math.ceil(barrierTimer/60))+'びょう',W/2,H/2);
     }
 
     bullets.forEach(b=>ds(FISH_SP,Math.floor(b.x),Math.floor(b.y),FSC));
     eBullets.forEach(b=>ds(CHEESE_SP,Math.floor(b.x),Math.floor(b.y),CSC));
     if(spReady&&Math.sin(Date.now()*.01)>0){
-      X.textAlign='center';X.font='bold 11px monospace';X.fillStyle='#FF99FF';
-      X.fillText('✨ひっさつわざ つかえるよ♪',W/2,H-6);
+      X.textAlign='center';X.font='bold 13px monospace';X.fillStyle='#FF99FF';
+      X.fillText('✨ひっさつわざ つかえるよ♪',W/2,H/2);
     }
     X.restore();return;
   }
