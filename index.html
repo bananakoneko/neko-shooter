@@ -338,7 +338,7 @@ function update(){
     if(boss.x<=1){boss.dir=1;boss.y+=.5;}
     boss.y=Math.min(boss.y,PH*.32);
     bossShoot(boss);
-    if(boss.y+boss.h>=player.y&&invincible<=0){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
+    if(boss.y+boss.h>=player.y&&invincible<=0&&!barrierActive){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
   } else {
     eMoveTimer++;
     const step=Math.max(10,32-level*2);
@@ -353,7 +353,7 @@ function update(){
     alive.forEach(e=>{
       e.shootTimer--;
       if(e.shootTimer<=0){e.shootTimer=cfg[3]+Math.round(Math.random()*cfg[3]*.8);eBullets.push({x:e.x+5,y:e.y+e.h,vx:0,vy:cfg[2]});}
-      if(e.y+e.h>=player.y-2&&invincible<=0){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
+      if(e.y+e.h>=player.y-2&&invincible<=0&&!barrierActive){lives--;shakeT=10;invincible=60;updateHUD();if(lives<=0)gstate='over';}
     });
   }
 
